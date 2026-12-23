@@ -5,8 +5,9 @@ export interface ScreenSize {
   height: number;
 }
 
-const TAG = /<(\/?)(hierarchy|node)((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/?)>/g;
-const ATTR = /([\w:.-]+)\s*=\s*"([^"]*)"/g;
+// Android writes an attribute in single quotes when its value contains a double quote.
+const TAG = /<(\/?)(hierarchy|node)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/g;
+const ATTR = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 const BOUNDS = /^\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]$/;
 const ENTITY = /&(?:#(\d+)|#x([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));/g;
 const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
@@ -21,7 +22,7 @@ function decode(value: string): string {
 
 function attributes(raw: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const [, key, value] of raw.matchAll(ATTR)) out.set(key, decode(value));
+  for (const [, key, double, single] of raw.matchAll(ATTR)) out.set(key, decode(double ?? single));
   return out;
 }
 

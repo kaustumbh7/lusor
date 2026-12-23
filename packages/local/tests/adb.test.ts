@@ -141,6 +141,20 @@ describe("parseUiautomatorXml", () => {
     expect(nodes[2]).toMatchObject({ content_desc: 'Say "hi"', bounds: { left: 0, top: 2300, right: 1080, bottom: 2500 } });
   });
 
+  test("keeps nodes whose attributes Android writes in single quotes", () => {
+    const xml = `<hierarchy rotation="0">`
+      + `<node class="android.widget.FrameLayout" text="" content-desc='Open "Sleep" folder' bounds="[0,0][1080,2400]">`
+      + `<node text='No results were found for "tea &amp; toast"' resource-id="android:id/empty" class="android.widget.TextView" package="com.example" bounds="[0,0][1080,2169]" />`
+      + `<node text="It's here" class="android.widget.TextView" package="com.example" bounds="[0,200][1080,400]" />`
+      + `</node></hierarchy>`;
+    const nodes = parseUiautomatorXml(xml, { width: 1080, height: 2400 });
+    expect(nodes.map((n) => [n.text, n.content_desc, n.depth])).toEqual([
+      [null, 'Open "Sleep" folder', 0],
+      ['No results were found for "tea & toast"', null, 1],
+      ["It's here", null, 1],
+    ]);
+  });
+
   test("keeps the words of a password field out of the tree", () => {
     const xml = `<hierarchy rotation="0"><node class="android.widget.EditText" resource-id="com.example:id/password" text="hunter2" `
       + `content-desc="hunter2" password="true" focusable="true" bounds="[0,0][1080,200]" /></hierarchy>`;
