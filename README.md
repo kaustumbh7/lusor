@@ -6,7 +6,9 @@ Other / not sure
 
 ### What happened
 
-With AntennaPod's full player open over the Queue page, `state` lists the elements of both. Tapping the Queue page's hidden Search button returns `ok: true`, but the tap lands on the player's Share button, which has the same bounds, and opens the share sheet.
+I asked Lusor to tap **Search**, which was hidden behind the open player. It tapped **Share** instead, because Share sits in the same spot, and still reported `ok: true` for Search.
+
+This is AntennaPod with the full player open over the Queue page. `state` lists the elements of both, and nothing marks the Queue page's Search button as covered:
 
 ```
 e16 Button share_item     "Share"   848,152,127,126   (visible)
@@ -15,7 +17,7 @@ e53 Button action_search  "Search"  848,152,127,126   (hidden behind the player)
 tap {"res":"action_search"} -> {"type":"tap","ok":true,"x":912,"y":215,"ref":"e53"}
 ```
 
-| 1. Queue page: Search | 2. Player open: Share covers Search | 3. After tapping `action_search` |
+| 1. Queue page: Search | 2. Player open: Share covers Search | 3. Asked for Search, got Share |
 | --- | --- | --- |
 | <img src="https://raw.githubusercontent.com/kaustumbh7/lusor/issue-covered-tap/1-queue.png" width="250" alt="Queue page with the Search button outlined"> | <img src="https://raw.githubusercontent.com/kaustumbh7/lusor/issue-covered-tap/2-player.png" width="250" alt="Full player with the Share button outlined in the same place"> | <img src="https://raw.githubusercontent.com/kaustumbh7/lusor/issue-covered-tap/3-after-tap.png" width="250" alt="Share sheet open after the tap"> |
 
