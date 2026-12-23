@@ -74,6 +74,7 @@ export function uiautomatorPackage(xml: string, screen: ScreenSize): string {
 
 export function parseUiautomatorXml(xml: string, screen: ScreenSize): StructuredNode[] {
   const nodes: StructuredNode[] = [];
+  const kept: boolean[] = [];
   let depth = -1;
   for (const m of xml.matchAll(TAG)) {
     const [, closing, tag, raw, selfClosing] = m;
@@ -86,6 +87,8 @@ export function parseUiautomatorXml(xml: string, screen: ScreenSize): Structured
     const a = attributes(raw ?? "");
     const bounds = parseBounds(a.get("bounds"));
     const visible = bounds ? visibilityPct(bounds, screen) : 0;
+    const drawingOrder = Number(a.get("drawing-order"));
+    kept[depth] = bounds !== null && visible > 0;
     if (bounds && visible > 0) {
       const flag = (name: string) => a.get(name) === "true";
       const password = flag("password");
@@ -110,6 +113,8 @@ export function parseUiautomatorXml(xml: string, screen: ScreenSize): Structured
           selected: flag("selected"),
           ...(password ? { password: true } : {}),
         },
+        // Paint order only compares siblings, so a node whose parent was dropped has none to report.
+        ...(depth > 0 && kept[depth - 1] && drawingOrder > 0 ? { drawing_order: drawingOrder } : {}),
       });
     }
     if (selfClosing) depth -= 1;

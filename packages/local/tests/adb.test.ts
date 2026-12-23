@@ -141,6 +141,22 @@ describe("parseUiautomatorXml", () => {
     expect(nodes[2]).toMatchObject({ content_desc: 'Say "hi"', bounds: { left: 0, top: 2300, right: 1080, bottom: 2500 } });
   });
 
+  test("reports paint order only where siblings can be compared", () => {
+    const xml = `<hierarchy rotation="0">`
+      + `<node class="Root" bounds="[0,0][1080,2400]" drawing-order="1">`
+      + `<node class="Player" bounds="[0,0][1080,2169]" drawing-order="2" />`
+      + `<node class="Page" bounds="[0,0][1080,2001]" drawing-order="1" />`
+      + `<node class="Unordered" bounds="[0,2169][1080,2337]" drawing-order="0" />`
+      + `<node class="Dropped" bounds="[0,2400][1080,2600]" drawing-order="3">`
+      + `<node class="Orphan" bounds="[0,2300][1080,2400]" drawing-order="1" />`
+      + `</node></node></hierarchy>`;
+    const nodes = parseUiautomatorXml(xml, { width: 1080, height: 2400 });
+    expect(nodes.map((n) => [n.class_name, n.drawing_order])).toEqual([
+      ["Root", undefined], ["Player", 2], ["Page", 1], ["Unordered", undefined], ["Orphan", undefined],
+    ]);
+    expect(parseUiautomatorXml(XML, { width: 1080, height: 2400 }).some((n) => "drawing_order" in n)).toBe(false);
+  });
+
   test("keeps the words of a password field out of the tree", () => {
     const xml = `<hierarchy rotation="0"><node class="android.widget.EditText" resource-id="com.example:id/password" text="hunter2" `
       + `content-desc="hunter2" password="true" focusable="true" bounds="[0,0][1080,200]" /></hierarchy>`;
